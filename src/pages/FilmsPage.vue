@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useQuasar } from 'quasar';
+import { useRouter } from 'vue-router';
 import FilmFormDialog from '@/components/FilmFormDialog.vue';
 import FilmsTable from '@/components/FilmsTable.vue';
 import { useNotify } from '@/composables/useNotify';
@@ -8,6 +9,7 @@ import { mockFilms } from '@/data/mockFilms';
 import type { Film, FilmInput } from '@/types/film';
 
 const $q = useQuasar();
+const router = useRouter();
 const { notifySuccess } = useNotify();
 
 const films = ref<Film[]>([...mockFilms]);
@@ -15,6 +17,10 @@ const watchedCount = computed(() => films.value.filter((film) => film.watched).l
 const search = ref('');
 const dialogOpen = ref(false);
 const editingFilm = ref<Film | null>(null);
+
+function openDetails(film: Film) {
+  void router.push({ name: 'film-details', params: { id: film.id } });
+}
 
 function openCreate() {
   editingFilm.value = null;
@@ -70,7 +76,13 @@ function confirmDelete(film: Film) {
       </template>
     </q-input>
 
-    <FilmsTable :films="films" :filter="search" @edit="openEdit" @delete="confirmDelete" />
+    <FilmsTable
+      :films="films"
+      :filter="search"
+      @open="openDetails"
+      @edit="openEdit"
+      @delete="confirmDelete"
+    />
 
     <FilmFormDialog v-model="dialogOpen" :film="editingFilm" @save="saveFilm" />
   </q-page>

@@ -15,14 +15,14 @@ const drawerOpen = ref(false);
 
     <q-drawer v-model="drawerOpen" show-if-above bordered>
       <q-list>
-        <q-item clickable to="/films">
+        <q-item clickable :to="{ name: 'films' }">
           <q-item-section avatar>
             <q-icon name="movie" />
           </q-item-section>
           <q-item-section>Фильмы</q-item-section>
         </q-item>
 
-        <q-item clickable to="/stats">
+        <q-item clickable :to="{ name: 'stats' }">
           <q-item-section avatar>
             <q-icon name="bar_chart" />
           </q-item-section>

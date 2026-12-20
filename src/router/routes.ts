@@ -5,13 +5,19 @@ const routes: RouteRecordRaw[] = [
     path: '/',
     component: () => import('@/layouts/MainLayout.vue'),
     children: [
-      { path: '', redirect: '/films' },
-      { path: 'films', component: () => import('@/pages/FilmsPage.vue') },
-      { path: 'stats', component: () => import('@/pages/StatsPage.vue') },
+      { path: '', redirect: { name: 'films' } },
+      { path: 'films', name: 'films', component: () => import('@/pages/FilmsPage.vue') },
+      {
+        path: 'films/:id',
+        name: 'film-details',
+        component: () => import('@/pages/FilmDetailsPage.vue'),
+      },
+      { path: 'stats', name: 'stats', component: () => import('@/pages/StatsPage.vue') },
     ],
   },
   {
     path: '/:catchAll(.*)*',
+    name: 'not-found',
     component: () => import('@/pages/ErrorNotFound.vue'),
   },
 ];
