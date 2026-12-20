@@ -1,15 +1,46 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
+import { useQuasar } from 'quasar';
 import { useRoute, useRouter } from 'vue-router';
-import { mockFilms } from '@/data/mockFilms';
+import FilmFormDialog from '@/components/FilmFormDialog.vue';
+import { useNotify } from '@/composables/useNotify';
+import { useFilmsStore } from '@/stores/films';
+import type { Film, FilmInput } from '@/types/film';
 
+const $q = useQuasar();
 const route = useRoute();
 const router = useRouter();
+const { notifySuccess } = useNotify();
+const filmsStore = useFilmsStore();
 
-const film = computed(() => mockFilms.find((item) => item.id === Number(route.params.id)));
+const film = computed(() => filmsStore.filmById(Number(route.params.id)));
+const dialogOpen = ref(false);
 
 function goBack() {
   void router.push({ name: 'films' });
+}
+
+function saveFilm(input: FilmInput) {
+  if (!film.value) {
+    return;
+  }
+  filmsStore.updateFilm(film.value.id, input);
+  notifySuccess('Фильм изменён');
+  dialogOpen.value = false;
+}
+
+function confirmDelete(film: Film) {
+  $q.dialog({
+    title: 'Удаление фильма',
+    message: `Удалить фильм «${film.title}»?`,
+    cancel: { label: 'Отмена', flat: true },
+    ok: { label: 'Удалить', color: 'negative' },
+    persistent: true,
+  }).onOk(() => {
+    filmsStore.removeFilm(film.id);
+    notifySuccess('Фильм удалён');
+    goBack();
+  });
 }
 </script>
 
@@ -57,8 +88,21 @@ function goBack() {
               </q-item-section>
             </q-item>
           </q-list>
+
+          <q-card-actions align="right">
+            <q-btn flat icon="edit" label="Редактировать" @click="dialogOpen = true" />
+            <q-btn
+              flat
+              icon="delete"
+              color="negative"
+              label="Удалить"
+              @click="confirmDelete(film)"
+            />
+          </q-card-actions>
         </q-card>
       </div>
+
+      <FilmFormDialog v-model="dialogOpen" :film="film" @save="saveFilm" />
     </div>
 
     <div v-else>

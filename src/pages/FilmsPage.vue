@@ -1,19 +1,21 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { ref } from 'vue';
+import { storeToRefs } from 'pinia';
 import { useQuasar } from 'quasar';
 import { useRouter } from 'vue-router';
 import FilmFormDialog from '@/components/FilmFormDialog.vue';
 import FilmsTable from '@/components/FilmsTable.vue';
 import { useNotify } from '@/composables/useNotify';
-import { mockFilms } from '@/data/mockFilms';
+import { useFilmsStore } from '@/stores/films';
 import type { Film, FilmInput } from '@/types/film';
 
 const $q = useQuasar();
 const router = useRouter();
 const { notifySuccess } = useNotify();
 
-const films = ref<Film[]>([...mockFilms]);
-const watchedCount = computed(() => films.value.filter((film) => film.watched).length);
+const filmsStore = useFilmsStore();
+const { films, totalCount, watchedCount } = storeToRefs(filmsStore);
+
 const search = ref('');
 const dialogOpen = ref(false);
 const editingFilm = ref<Film | null>(null);
@@ -34,12 +36,10 @@ function openEdit(film: Film) {
 
 function saveFilm(input: FilmInput) {
   if (editingFilm.value) {
-    const id = editingFilm.value.id;
-    films.value = films.value.map((film) => (film.id === id ? { ...input, id } : film));
+    filmsStore.updateFilm(editingFilm.value.id, input);
     notifySuccess('Фильм изменён');
   } else {
-    const id = Math.max(0, ...films.value.map((film) => film.id)) + 1;
-    films.value.push({ ...input, id });
+    filmsStore.addFilm(input);
     notifySuccess('Фильм добавлен');
   }
 
@@ -54,7 +54,7 @@ function confirmDelete(film: Film) {
     ok: { label: 'Удалить', color: 'negative' },
     persistent: true,
   }).onOk(() => {
-    films.value = films.value.filter((item) => item.id !== film.id);
+    filmsStore.removeFilm(film.id);
     notifySuccess('Фильм удалён');
   });
 }
@@ -68,7 +68,7 @@ function confirmDelete(film: Film) {
       <q-btn color="primary" icon="add" label="Добавить фильм" @click="openCreate" />
     </div>
 
-    <div class="q-mb-md text-grey-7">Просмотрено: {{ watchedCount }} из {{ films.length }}</div>
+    <div class="q-mb-md text-grey-7">Просмотрено: {{ watchedCount }} из {{ totalCount }}</div>
 
     <q-input v-model="search" class="q-mb-md" outlined dense placeholder="Поиск">
       <template #prepend>
