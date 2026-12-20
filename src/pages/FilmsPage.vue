@@ -1,15 +1,18 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import FilmCard from '@/components/FilmCard.vue';
+import { useQuasar } from 'quasar';
 import FilmFormDialog from '@/components/FilmFormDialog.vue';
+import FilmsTable from '@/components/FilmsTable.vue';
 import { useNotify } from '@/composables/useNotify';
 import { mockFilms } from '@/data/mockFilms';
 import type { Film, FilmInput } from '@/types/film';
 
+const $q = useQuasar();
 const { notifySuccess } = useNotify();
 
 const films = ref<Film[]>([...mockFilms]);
 const watchedCount = computed(() => films.value.filter((film) => film.watched).length);
+const search = ref('');
 const dialogOpen = ref(false);
 const editingFilm = ref<Film | null>(null);
 
@@ -37,8 +40,17 @@ function saveFilm(input: FilmInput) {
   dialogOpen.value = false;
 }
 
-function deleteFilm(film: Film) {
-  films.value = films.value.filter((item) => item.id !== film.id);
+function confirmDelete(film: Film) {
+  $q.dialog({
+    title: 'Удаление фильма',
+    message: `Удалить фильм «${film.title}»?`,
+    cancel: { label: 'Отмена', flat: true },
+    ok: { label: 'Удалить', color: 'negative' },
+    persistent: true,
+  }).onOk(() => {
+    films.value = films.value.filter((item) => item.id !== film.id);
+    notifySuccess('Фильм удалён');
+  });
 }
 </script>
 
@@ -52,11 +64,13 @@ function deleteFilm(film: Film) {
 
     <div class="q-mb-md text-grey-7">Просмотрено: {{ watchedCount }} из {{ films.length }}</div>
 
-    <div class="row q-col-gutter-md">
-      <div v-for="film in films" :key="film.id" class="col-12 col-sm-6 col-md-4">
-        <FilmCard :film="film" @edit="openEdit" @delete="deleteFilm" />
-      </div>
-    </div>
+    <q-input v-model="search" class="q-mb-md" outlined dense placeholder="Поиск">
+      <template #prepend>
+        <q-icon name="search" />
+      </template>
+    </q-input>
+
+    <FilmsTable :films="films" :filter="search" @edit="openEdit" @delete="confirmDelete" />
 
     <FilmFormDialog v-model="dialogOpen" :film="editingFilm" @save="saveFilm" />
   </q-page>

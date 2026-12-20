@@ -13,6 +13,17 @@ const emit = defineEmits<{
 }>();
 
 const form = ref<FilmInput>(emptyForm());
+const currentYear = new Date().getFullYear();
+
+const titleRules = [
+  (val: string) => !!val.trim() || 'Введите название',
+  (val: string) => val.length <= 100 || 'Не больше 100 символов',
+];
+const directorRules = [(val: string) => !!val.trim() || 'Введите режиссёра'];
+const yearRules = [
+  (val: number) => Number.isInteger(val) || 'Введите год целым числом',
+  (val: number) => (val >= 1895 && val <= currentYear) || `Год от 1895 до ${currentYear}`,
+];
 
 function emptyForm(): FilmInput {
   return {
@@ -44,9 +55,15 @@ function fillForm() {
         </q-card-section>
 
         <q-card-section class="q-gutter-md">
-          <q-input v-model="form.title" label="Название" />
-          <q-input v-model="form.director" label="Режиссёр" />
-          <q-input v-model.number="form.year" type="number" label="Год" />
+          <q-input v-model="form.title" label="Название" :rules="titleRules" lazy-rules />
+          <q-input v-model="form.director" label="Режиссёр" :rules="directorRules" lazy-rules />
+          <q-input
+            v-model.number="form.year"
+            type="number"
+            label="Год"
+            :rules="yearRules"
+            lazy-rules
+          />
         </q-card-section>
 
         <q-card-actions align="right">
