@@ -52,14 +52,10 @@ function deleteFilm(film: Film) {
 
     <div class="q-mb-md text-grey-7">Просмотрено: {{ watchedCount }} из {{ films.length }}</div>
 
-    <div class="q-gutter-md">
-      <FilmCard
-        v-for="film in films"
-        :key="film.id"
-        :film="film"
-        @edit="openEdit"
-        @delete="deleteFilm"
-      />
+    <div class="row q-col-gutter-md">
+      <div v-for="film in films" :key="film.id" class="col-12 col-sm-6 col-md-4">
+        <FilmCard :film="film" @edit="openEdit" @delete="deleteFilm" />
+      </div>
     </div>
 
     <FilmFormDialog v-model="dialogOpen" :film="editingFilm" @save="saveFilm" />
