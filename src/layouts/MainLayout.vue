@@ -1,7 +1,19 @@
 <script setup lang="ts">
 import { ref } from 'vue';
+import { storeToRefs } from 'pinia';
+import { useRouter } from 'vue-router';
+import { useAuthStore } from '@/stores/auth';
+
+const router = useRouter();
+const authStore = useAuthStore();
+const { username } = storeToRefs(authStore);
 
 const drawerOpen = ref(false);
+
+function logout() {
+  authStore.logout();
+  void router.push({ name: 'login' });
+}
 </script>
 
 <template>
@@ -10,6 +22,8 @@ const drawerOpen = ref(false);
       <q-toolbar>
         <q-btn flat dense round icon="menu" aria-label="Меню" @click="drawerOpen = !drawerOpen" />
         <q-toolbar-title>Мои фильмы</q-toolbar-title>
+        <div class="gt-xs q-mr-sm">{{ username }}</div>
+        <q-btn flat dense icon="logout" label="Выйти" no-caps @click="logout" />
       </q-toolbar>
     </q-header>
 
