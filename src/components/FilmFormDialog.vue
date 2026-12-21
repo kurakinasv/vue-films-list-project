@@ -2,10 +2,17 @@
 import { ref } from 'vue';
 import type { Film, FilmInput } from '@/types/film';
 
-const props = defineProps<{
-  modelValue: boolean;
-  film?: Film | null;
-}>();
+const props = withDefaults(
+  defineProps<{
+    modelValue: boolean;
+    film?: Film | null;
+    saving?: boolean;
+  }>(),
+  {
+    film: null,
+    saving: false,
+  },
+);
 
 const emit = defineEmits<{
   'update:modelValue': [value: boolean];
@@ -68,7 +75,7 @@ function fillForm() {
 
         <q-card-actions align="right">
           <q-btn v-close-popup flat label="Отмена" />
-          <q-btn type="submit" color="primary" label="Сохранить" />
+          <q-btn type="submit" color="primary" label="Сохранить" :loading="saving" />
         </q-card-actions>
       </q-form>
     </q-card>

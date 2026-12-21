@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
+import { storeToRefs } from 'pinia';
 import { useQuasar } from 'quasar';
 import { useRoute, useRouter } from 'vue-router';
+import ErrorBanner from '@/components/ErrorBanner.vue';
 import FilmFormDialog from '@/components/FilmFormDialog.vue';
 import { useNotify } from '@/composables/useNotify';
 import { useFilmsStore } from '@/stores/films';
@@ -10,23 +12,46 @@ import type { Film, FilmInput } from '@/types/film';
 const $q = useQuasar();
 const route = useRoute();
 const router = useRouter();
-const { notifySuccess } = useNotify();
+const { notifySuccess, notifyError } = useNotify();
 const filmsStore = useFilmsStore();
+const { loading, error } = storeToRefs(filmsStore);
 
 const film = computed(() => filmsStore.filmById(Number(route.params.id)));
 const dialogOpen = ref(false);
+const saving = ref(false);
+
+onMounted(() => {
+  void filmsStore.fetchFilms();
+});
 
 function goBack() {
   void router.push({ name: 'films' });
 }
 
-function saveFilm(input: FilmInput) {
+async function saveFilm(input: FilmInput) {
   if (!film.value) {
     return;
   }
-  filmsStore.updateFilm(film.value.id, input);
-  notifySuccess('Фильм изменён');
-  dialogOpen.value = false;
+  saving.value = true;
+  try {
+    await filmsStore.updateFilm(film.value.id, input);
+    notifySuccess('Фильм изменён');
+    dialogOpen.value = false;
+  } catch {
+    notifyError('Не удалось сохранить фильм');
+  } finally {
+    saving.value = false;
+  }
+}
+
+async function deleteFilm(film: Film) {
+  try {
+    await filmsStore.removeFilm(film.id);
+    notifySuccess('Фильм удалён');
+    goBack();
+  } catch {
+    notifyError('Не удалось удалить фильм');
+  }
 }
 
 function confirmDelete(film: Film) {
@@ -37,9 +62,7 @@ function confirmDelete(film: Film) {
     ok: { label: 'Удалить', color: 'negative' },
     persistent: true,
   }).onOk(() => {
-    filmsStore.removeFilm(film.id);
-    notifySuccess('Фильм удалён');
-    goBack();
+    void deleteFilm(film);
   });
 }
 </script>
@@ -48,7 +71,13 @@ function confirmDelete(film: Film) {
   <q-page padding>
     <q-btn class="q-mb-md" flat icon="arrow_back" label="Назад" @click="goBack" />
 
-    <div v-if="film" class="row">
+    <div v-if="loading" class="flex flex-center q-pa-lg">
+      <q-spinner size="lg" color="primary" />
+    </div>
+
+    <ErrorBanner v-else-if="error" :message="error" @retry="filmsStore.fetchFilms()" />
+
+    <div v-else-if="film" class="row">
       <div class="col-12 col-md-8">
         <q-card>
           <q-card-section>
@@ -102,7 +131,7 @@ function confirmDelete(film: Film) {
         </q-card>
       </div>
 
-      <FilmFormDialog v-model="dialogOpen" :film="film" @save="saveFilm" />
+      <FilmFormDialog v-model="dialogOpen" :film="film" :saving="saving" @save="saveFilm" />
     </div>
 
     <div v-else>

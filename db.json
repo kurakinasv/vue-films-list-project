@@ -1,0 +1,94 @@
+{
+  "films": [
+    {
+      "id": 1,
+      "title": "Тихая гавань",
+      "director": "Анна Северова",
+      "genre": "Драма",
+      "year": 2019,
+      "rating": 8,
+      "watched": true,
+      "watchedAt": "2024/03/15"
+    },
+    {
+      "id": 2,
+      "title": "Последний рейс на Марс",
+      "director": "Игорь Ветров",
+      "genre": "Фантастика",
+      "year": 2022,
+      "rating": 7,
+      "watched": true,
+      "watchedAt": "2023/11/02"
+    },
+    {
+      "id": 3,
+      "title": "Кот в большом городе",
+      "director": "Мария Лесная",
+      "genre": "Мультфильм",
+      "year": 2020,
+      "rating": null,
+      "watched": false,
+      "watchedAt": null
+    },
+    {
+      "id": 4,
+      "title": "Шёпот в тумане",
+      "director": "Олег Громов",
+      "genre": "Триллер",
+      "year": 2018,
+      "rating": 6,
+      "watched": true,
+      "watchedAt": "2021/10/31"
+    },
+    {
+      "id": 5,
+      "title": "Свадьба по ошибке",
+      "director": "Дарья Пескова",
+      "genre": "Комедия",
+      "year": 2021,
+      "rating": null,
+      "watched": false,
+      "watchedAt": null
+    },
+    {
+      "id": 6,
+      "title": "Хранители леса",
+      "director": "Павел Берёзкин",
+      "genre": "Документальный",
+      "year": 2017,
+      "rating": 9,
+      "watched": true,
+      "watchedAt": "2022/06/12"
+    },
+    {
+      "id": 7,
+      "title": "Город без светофоров",
+      "director": "Кирилл Остров",
+      "genre": "Комедия",
+      "year": 2023,
+      "rating": 7,
+      "watched": true,
+      "watchedAt": "2024/01/20"
+    },
+    {
+      "id": 8,
+      "title": "Тень маяка",
+      "director": "Вера Каменская",
+      "genre": "Триллер",
+      "year": 2016,
+      "rating": null,
+      "watched": false,
+      "watchedAt": null
+    },
+    {
+      "id": 9,
+      "title": "Орбита надежды",
+      "director": "Глеб Звёздин",
+      "genre": "Фантастика",
+      "year": 2024,
+      "rating": null,
+      "watched": false,
+      "watchedAt": null
+    }
+  ]
+}
