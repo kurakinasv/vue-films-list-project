@@ -1,18 +1,18 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { storeToRefs } from 'pinia';
-import { useQuasar } from 'quasar';
 import { useRoute, useRouter } from 'vue-router';
 import ErrorBanner from '@/components/ErrorBanner.vue';
 import FilmFormDialog from '@/components/FilmFormDialog.vue';
+import { useFilmDelete } from '@/composables/useFilmDelete';
 import { useNotify } from '@/composables/useNotify';
 import { useFilmsStore } from '@/stores/films';
-import type { Film, FilmInput } from '@/types/film';
+import type { FilmInput } from '@/types/film';
 
-const $q = useQuasar();
 const route = useRoute();
 const router = useRouter();
 const { notifySuccess, notifyError } = useNotify();
+const { confirmDelete } = useFilmDelete(goBack);
 const filmsStore = useFilmsStore();
 const { loading, error } = storeToRefs(filmsStore);
 
@@ -42,28 +42,6 @@ async function saveFilm(input: FilmInput) {
   } finally {
     saving.value = false;
   }
-}
-
-async function deleteFilm(film: Film) {
-  try {
-    await filmsStore.removeFilm(film.id);
-    notifySuccess('Фильм удалён');
-    goBack();
-  } catch {
-    notifyError('Не удалось удалить фильм');
-  }
-}
-
-function confirmDelete(film: Film) {
-  $q.dialog({
-    title: 'Удаление фильма',
-    message: `Удалить фильм «${film.title}»?`,
-    cancel: { label: 'Отмена', flat: true },
-    ok: { label: 'Удалить', color: 'negative' },
-    persistent: true,
-  }).onOk(() => {
-    void deleteFilm(film);
-  });
 }
 </script>
 

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
+import { date } from 'quasar';
 import type { Film, FilmInput } from '@/types/film';
 
 const props = withDefaults(
@@ -18,6 +19,8 @@ const emit = defineEmits<{
   'update:modelValue': [value: boolean];
   save: [input: FilmInput];
 }>();
+
+const DATE_FORMAT = 'YYYY/MM/DD';
 
 const genres = ['Драма', 'Комедия', 'Фантастика', 'Триллер', 'Мультфильм', 'Документальный'];
 
@@ -40,11 +43,15 @@ const ratingRules = [
 ];
 const watchedAtRules = [
   (val: string | null) => !!val || 'Укажите дату просмотра',
-  (val: string) => /^\d{4}\/\d{2}\/\d{2}$/.test(val) || 'Дата в формате ГГГГ/ММ/ДД',
+  (val: string) => isRealDate(val) || 'Введите существующую дату в формате ГГГГ/ММ/ДД',
   (val: string) =>
     Number(val.slice(0, 4)) >= form.value.year ||
     'Дата просмотра не может быть раньше года выхода фильма',
 ];
+
+function isRealDate(val: string) {
+  return date.formatDate(date.extractDate(val, DATE_FORMAT), DATE_FORMAT) === val;
+}
 
 function emptyForm(): FilmInput {
   return {

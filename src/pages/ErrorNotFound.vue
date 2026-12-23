@@ -1,3 +1,7 @@
+<script setup lang="ts">
+const homeRoute = { name: 'films' };
+</script>
+
 <template>
   <div class="fullscreen bg-blue text-white text-center q-pa-md flex flex-center">
     <div>
@@ -10,7 +14,7 @@
         color="white"
         text-color="blue"
         unelevated
-        :to="{ name: 'films' }"
+        :to="homeRoute"
         label="На главную"
         no-caps
       />

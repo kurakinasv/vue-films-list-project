@@ -1,38 +1,49 @@
-# vue-films-list-project (vue-films-list-project)
+# Мои фильмы
 
-## Install the dependencies
+Учебное приложение для учёта фильмов: список с поиском и сортировкой, добавление, редактирование и удаление, страница фильма, статистика, вход в систему, тёмная тема.
 
-```bash
-pnpm install
-# or: yarn/npm/bun install
-```
+Стек: Vue 3, Quasar, Pinia, Vue Router и Axios, учебный backend — JSON Server.
 
-### Start the app in development mode (HMR, error reporting, etc.)
+## Что понадобится
 
-```bash
-quasar dev
-```
+- Node.js 22.12+
+- npm
 
-### Format & Lint the files
+## Установка
 
 ```bash
-pnpm run lint
-# or: yarn/npm/bun run lint
+npm install
 ```
 
-...or just check formatting & linting:
+## Запуск
+
+Нужны два терминала, оба открыты в папке проекта.
+
+1. Сначала запустите API (JSON Server, `http://localhost:3000`):
 
 ```bash
-pnpm run lint:check
-# or: yarn/npm/bun run lint:check
+npm run api
 ```
 
-### Build the app for production
+2. Затем во втором терминале запустите приложение:
 
 ```bash
-quasar build
+npm run dev
 ```
 
-### Customize the configuration
+Приложение откроется в браузере само. Если этого не произошло, откройте адрес из вывода команды, обычно это `http://localhost:9000`.
 
-See [Configuring quasar.config.js](https://v2.quasar.dev/quasar-cli-vite/quasar-config-file).
+## Учебная учётная запись
+
+- Логин: `user`
+- Пароль: `user123qwe`
+
+## Тестовые данные
+
+Данные лежат в файле `db.json`, все фильмы и имена вымышленные. JSON Server записывает изменения прямо в этот файл, поэтому добавленные и удалённые в приложении фильмы меняют и его.
+
+## Другие команды
+
+- `npm run build` — сборка для продакшена в папку `dist/spa`
+- `npm run typecheck` — проверка типов
+- `npm run lint:check` — проверка форматирования и линтера
